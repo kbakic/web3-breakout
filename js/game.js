@@ -8,6 +8,21 @@ let gameState = "start";
 // vrijeme prethodnog framea (ms), za računanje dt
 let lastTime = 0;
 
+// sve cigle u igri (popuni se kad igra krene)
+let bricks = [];
+
+// palica igrača (stvori se kad igra krene)
+let paddle = null;
+
+// loptica (stvori se kad igra krene)
+let ball = null;
+
+// koje su tipke za kretanje trenutno pritisnute
+const keys = {
+    left: false,
+    right: false
+};
+
 // cijeli canvas obojamo u crno
 function clearScreen() {
     ctx.fillStyle = "black";
@@ -30,7 +45,9 @@ function drawStartScreen() {
 
 // pomicanje objekata igre; dt je proteklo vrijeme u sekundama
 function update(dt) {
-    // za sada se ništa ne miče
+    movePaddle(paddle, keys, dt);
+    moveBall(ball, dt);
+    bounceOffWalls(ball);
 }
 
 // crtanje cijelog ekrana ovisno o stanju igre
@@ -38,7 +55,19 @@ function draw() {
     clearScreen();
     if (gameState === "start") {
         drawStartScreen();
+    } else {
+        drawBricks(bricks);
+        drawPaddle(paddle);
+        drawBall(ball);
     }
+}
+
+// priprema objekata i prelazak u stanje igranja
+function startGame() {
+    bricks = createBricks();
+    paddle = createPaddle();
+    ball = createBall(paddle);
+    gameState = "playing";
 }
 
 // glavna petlja: preglednik je poziva prije svakog osvježavanja ekrana
@@ -59,14 +88,32 @@ function gameLoop(timestamp) {
     requestAnimationFrame(gameLoop);
 }
 
-// SPACE pokreće igru s početnog ekrana
+// pritisak tipke: SPACE pokreće igru, strelice i A/D pomiču palicu
 document.addEventListener("keydown", function (event) {
     if (event.code === "Space") {
         // inače bi razmaknica skrolala stranicu
         event.preventDefault();
         if (gameState === "start") {
-            gameState = "playing";
+            startGame();
         }
+    }
+    if (event.code === "ArrowLeft" || event.code === "KeyA") {
+        event.preventDefault();
+        keys.left = true;
+    }
+    if (event.code === "ArrowRight" || event.code === "KeyD") {
+        event.preventDefault();
+        keys.right = true;
+    }
+});
+
+// otpuštanje tipke zaustavlja kretanje u tom smjeru
+document.addEventListener("keyup", function (event) {
+    if (event.code === "ArrowLeft" || event.code === "KeyA") {
+        keys.left = false;
+    }
+    if (event.code === "ArrowRight" || event.code === "KeyD") {
+        keys.right = false;
     }
 });
 

@@ -1,0 +1,17 @@
+/* Stranica bez margina, tamnosiva pozadina, canvas centriran vodoravno i okomito */
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: #222;
+}
+
+/* Canvas: crna pozadina i vidljivi bijeli rub širine 5 px.
+   Rub je izvan površine za crtanje, pa površina ostaje točno 960 x 600. */
+#gameCanvas {
+    display: block;
+    background-color: black;
+    border: 5px solid white;
+}

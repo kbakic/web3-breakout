@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Breakout</title>
+    <!-- Stilovi stranice: centriranje canvasa i bijeli rub od 5 px -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!--
+        Platno (Canvas) na kojem se iscrtava cijela igra.
+        Dimenzije su zadane atributima width/height i ne mijenjaju se
+        kad se mijenja veličina prozora preglednika.
+    -->
+    <canvas id="gameCanvas" width="960" height="600"></canvas>
+
+    <!-- Konstante igre -->
+    <script src="js/constants.js"></script>
+    <!-- Pomoćne funkcije za crtanje (moraju se učitati prije game.js) -->
+    <script src="js/draw.js"></script>
+    <!-- Glavna skripta igre: dohvaća canvas i iscrtava sadržaj -->
+    <script src="js/game.js"></script>
+</body>
+</html>

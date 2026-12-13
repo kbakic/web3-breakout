@@ -32,6 +32,11 @@ const INITIAL_BALL_SPEED = 300;
 const MAX_BALL_SPEED = 600;
 const BALL_COLOR = "rgb(230, 230, 230)";
 
+// udar u kut cigle: kad se preklapanja po x i y razlikuju za manje od ovoga (px)
+const CORNER_TOLERANCE = 2;
+// faktor ubrzanja loptice pri udaru u kut (+10 %)
+const CORNER_SPEEDUP = 1.1;
+
 // boja svakog reda, odozgo prema dolje
 const BRICK_COLORS = [
     "rgb(153, 51, 0)",    // smeđa

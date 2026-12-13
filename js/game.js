@@ -17,6 +17,9 @@ let paddle = null;
 // loptica (stvori se kad igra krene)
 let ball = null;
 
+// trenutni broj bodova (1 razbijena cigla = 1 bod)
+let score = 0;
+
 // koje su tipke za kretanje trenutno pritisnute
 const keys = {
     left: false,
@@ -48,6 +51,10 @@ function update(dt) {
     movePaddle(paddle, keys, dt);
     moveBall(ball, dt);
     bounceOffWalls(ball);
+    bounceOffPaddle(ball, paddle);
+    if (bounceOffBricks(ball, bricks)) {
+        score++;
+    }
 }
 
 // crtanje cijelog ekrana ovisno o stanju igre
@@ -67,6 +74,7 @@ function startGame() {
     bricks = createBricks();
     paddle = createPaddle();
     ball = createBall(paddle);
+    score = 0;
     gameState = "playing";
 }
 

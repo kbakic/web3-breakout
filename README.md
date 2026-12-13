@@ -8,7 +8,7 @@ https://github.com/kbakic/web3-breakout
 
 ## Web adresa igre
 
-https://ADRESA.onrender.com
+https://web3-breakout.onrender.com/
 
 ## Implementirane funkcionalnosti
 

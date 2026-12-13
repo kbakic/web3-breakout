@@ -1,16 +1,14 @@
-// Ispisuje tekst na canvas.
-// align: "left" | "center" | "right" - koja točka teksta je na x
-// baseline: "top" | "middle" | ... - koja točka teksta je na y
+// ispis teksta; align i baseline određuju koji dio teksta je na x, y
 function drawText(text, x, y, font, color, align, baseline) {
     ctx.font = font;
     ctx.fillStyle = color;
     ctx.textAlign = align;
     ctx.textBaseline = baseline;
+    // crta tekst
     ctx.fillText(text, x, y);
 }
 
-// crta pravokutnik s 3D efektom: gornji i lijevi rub su svjetliji
-// (kao da svjetlo dolazi gore lijevo), donji i desni tamniji
+// pravokutnik s 3D rubom: gore i lijevo svjetlije, dolje i desno tamnije
 function drawBeveledRect(x, y, w, h, color) {
     const b = BEVEL_SIZE;
 
@@ -18,7 +16,7 @@ function drawBeveledRect(x, y, w, h, color) {
     ctx.fillStyle = color;
     ctx.fillRect(x, y, w, h);
 
-    // svijetli rub: lik u obliku slova L uz gornji i lijevi rub
+    // svijetli rub gore i lijevo (oblik slova L)
     ctx.fillStyle = "rgba(255, 255, 255, 0.5)";
     ctx.beginPath();
     ctx.moveTo(x, y);
@@ -30,7 +28,7 @@ function drawBeveledRect(x, y, w, h, color) {
     ctx.closePath();
     ctx.fill();
 
-    // tamni rub: isti oblik uz donji i desni rub
+    // tamni rub dolje i desno
     ctx.fillStyle = "rgba(0, 0, 0, 0.4)";
     ctx.beginPath();
     ctx.moveTo(x + w, y + h);

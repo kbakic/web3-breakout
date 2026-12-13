@@ -1,76 +1,121 @@
-// canvas element i 2D kontekst za crtanje
+// canvas i kontekst za crtanje
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
-// trenutno stanje igre: "start", "playing", "gameOver" ili "win"
+// stanje igre: "start", "playing", "gameOver" ili "win"
 let gameState = "start";
 
-// vrijeme prethodnog framea (ms), za računanje dt
+// vrijeme prošlog framea (ms)
 let lastTime = 0;
 
-// sve cigle u igri (popuni se kad igra krene)
+// cigle, palica i loptica (stvaraju se kad igra krene)
 let bricks = [];
-
-// palica igrača (stvori se kad igra krene)
 let paddle = null;
-
-// loptica (stvori se kad igra krene)
 let ball = null;
 
-// trenutni broj bodova (1 razbijena cigla = 1 bod)
+// bodovi u ovoj igri
 let score = 0;
 
-// koje su tipke za kretanje trenutno pritisnute
+// rekord iz localStorage, 0 ako ga još nema
+let highScore = Number(localStorage.getItem(HIGH_SCORE_KEY)) || 0;
+
+// koje su strelice trenutno pritisnute
 const keys = {
     left: false,
     right: false
 };
 
-// cijeli canvas obojamo u crno
+// oboji cijeli canvas u crno
 function clearScreen() {
     ctx.fillStyle = "black";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 }
 
-// početni ekran: BREAKOUT na sredini, ispod njega uputa
+// početni ekran
 function drawStartScreen() {
     const centerX = canvas.width / 2;
     const centerY = canvas.height / 2;
 
-    // sredina teksta (baseline "middle") je točno na sredini canvasa
+    // naslov na sredini canvasa
     drawText("BREAKOUT", centerX, centerY, "bold 36px Verdana", "white", "center", "middle");
 
-    // donji rub naslova je pola visine fonta (36 / 2) ispod sredine,
-    // a uputa počinje 10 px niže (baseline "top")
+    // uputa 10 px ispod naslova (36 / 2 je pola visine naslova)
     const subtitleY = centerY + 36 / 2 + 10;
     drawText("Press SPACE to begin", centerX, subtitleY, "italic bold 18px Verdana", "white", "center", "top");
 }
 
-// pomicanje objekata igre; dt je proteklo vrijeme u sekundama
-function update(dt) {
-    movePaddle(paddle, keys, dt);
-    moveBall(ball, dt);
-    bounceOffWalls(ball);
-    bounceOffPaddle(ball, paddle);
-    if (bounceOffBricks(ball, bricks)) {
-        score++;
+// bodovi gore lijevo, rekord gore desno
+function drawHud() {
+    // bodovi 20 px od lijevog ruba
+    drawText("Score: " + score, 20, 20, HUD_FONT, "white", "left", "top");
+    // rekord 100 px od desnog ruba
+    drawText("High score: " + highScore, canvas.width - 100, 20, HUD_FONT, "white", "right", "top");
+}
+
+// poruka na sredini kad igra završi
+function drawEndMessage(text) {
+    drawText(text, canvas.width / 2, canvas.height / 2, END_FONT, END_COLOR, "center", "middle");
+}
+
+// dodaje bod i sprema rekord ako je oboren
+function addPoint() {
+    score++;
+    if (score > highScore) {
+        highScore = score;
+        // spremi novi rekord
+        localStorage.setItem(HIGH_SCORE_KEY, highScore);
     }
 }
 
-// crtanje cijelog ekrana ovisno o stanju igre
+// pomiče sve u igri, dt je vrijeme od prošlog framea u sekundama
+function update(dt) {
+    // pomakni palicu i lopticu
+    movePaddle(paddle, keys, dt);
+    moveBall(ball, dt);
+
+    // sudari sa zidovima, palicom i ciglama
+    bounceOffWalls(ball);
+    bounceOffPaddle(ball, paddle);
+    if (bounceOffBricks(ball, bricks)) {
+        addPoint();
+    }
+
+    // sve cigle su razbijene
+    if (score === BRICK_COUNT) {
+        gameState = "win";
+        soundWin();
+    }
+    // loptica je ispala kroz dno
+    else if (ball.y > canvas.height) {
+        gameState = "gameOver";
+        soundGameOver();
+    }
+}
+
+// crta ekran ovisno o stanju igre
 function draw() {
     clearScreen();
     if (gameState === "start") {
         drawStartScreen();
     } else {
+        // cigle, palica, loptica i bodovi
         drawBricks(bricks);
         drawPaddle(paddle);
         drawBall(ball);
+        drawHud();
+
+        // na kraju igre poruka ide preko zadnjeg framea
+        if (gameState === "gameOver") {
+            drawEndMessage("GAME OVER");
+        } else if (gameState === "win") {
+            drawEndMessage("YOU WIN!");
+        }
     }
 }
 
-// priprema objekata i prelazak u stanje igranja
+// nova igra
 function startGame() {
+    // stvori cigle, palicu i lopticu
     bricks = createBricks();
     paddle = createPaddle();
     ball = createBall(paddle);
@@ -78,30 +123,34 @@ function startGame() {
     gameState = "playing";
 }
 
-// glavna petlja: preglednik je poziva prije svakog osvježavanja ekrana
-// i predaje joj trenutno vrijeme u ms
+// glavna petlja, preglednik je zove svaki frame s trenutnim vremenom (ms)
 function gameLoop(timestamp) {
+    // vrijeme od prošlog framea u sekundama
     let dt = (timestamp - lastTime) / 1000;
     lastTime = timestamp;
     if (dt > MAX_FRAME_TIME) {
         dt = MAX_FRAME_TIME;
     }
 
+    // igra se miče samo dok traje
     if (gameState === "playing") {
         update(dt);
     }
     draw();
 
-    // traži sljedeći frame, tako petlja traje
+    // zovi petlju opet u sljedećem frameu
     requestAnimationFrame(gameLoop);
 }
 
-// pritisak tipke: SPACE pokreće igru, strelice i A/D pomiču palicu
+// tipka pritisnuta: SPACE pokreće igru, strelice i A/D miču palicu
 document.addEventListener("keydown", function (event) {
     if (event.code === "Space") {
-        // inače bi razmaknica skrolala stranicu
+        // da se stranica ne skrola
         event.preventDefault();
         if (gameState === "start") {
+            // zvuk tek sad jer je igrač pritisnuo tipku
+            initSound();
+            soundStart();
             startGame();
         }
     }
@@ -115,7 +164,7 @@ document.addEventListener("keydown", function (event) {
     }
 });
 
-// otpuštanje tipke zaustavlja kretanje u tom smjeru
+// tipka puštena: palica staje
 document.addEventListener("keyup", function (event) {
     if (event.code === "ArrowLeft" || event.code === "KeyA") {
         keys.left = false;
@@ -125,5 +174,5 @@ document.addEventListener("keyup", function (event) {
     }
 });
 
-// pokretanje petlje
+// pokreni petlju
 requestAnimationFrame(gameLoop);

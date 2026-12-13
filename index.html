@@ -4,28 +4,26 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Breakout</title>
-    <!-- Stilovi stranice: centriranje canvasa i bijeli rub od 5 px -->
+    <!-- stilovi stranice -->
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <!--
-        Platno (Canvas) na kojem se iscrtava cijela igra.
-        Dimenzije su zadane atributima width/height i ne mijenjaju se
-        kad se mijenja veličina prozora preglednika.
-    -->
+    <!-- canvas za igru, veličina se ne mijenja s prozorom -->
     <canvas id="gameCanvas" width="960" height="600"></canvas>
 
-    <!-- Konstante igre -->
+    <!-- konstante igre -->
     <script src="js/constants.js"></script>
-    <!-- Pomoćne funkcije za crtanje (moraju se učitati prije game.js) -->
+    <!-- funkcije za crtanje teksta i 3D pravokutnika -->
     <script src="js/draw.js"></script>
-    <!-- Stvaranje i crtanje cigli -->
+    <!-- zvukovi -->
+    <script src="js/sound.js"></script>
+    <!-- cigle -->
     <script src="js/bricks.js"></script>
-    <!-- Palica: stvaranje, kretanje i crtanje -->
+    <!-- palica -->
     <script src="js/paddle.js"></script>
-    <!-- Loptica: stvaranje, kretanje, odbijanje i crtanje -->
+    <!-- loptica i sudari -->
     <script src="js/ball.js"></script>
-    <!-- Glavna skripta igre: dohvaća canvas i iscrtava sadržaj -->
+    <!-- glavni dio igre, mora biti zadnji -->
     <script src="js/game.js"></script>
 </body>
 </html>

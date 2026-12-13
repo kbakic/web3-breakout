@@ -1,4 +1,4 @@
-// nova palica, vodoravno centrirana, pri dnu canvasa
+// nova palica na sredini, pri dnu canvasa
 function createPaddle() {
     return {
         x: (canvas.width - PADDLE_WIDTH) / 2,
@@ -6,7 +6,7 @@ function createPaddle() {
     };
 }
 
-// pomiče palicu lijevo/desno prema pritisnutim tipkama
+// pomiče palicu prema pritisnutim tipkama
 function movePaddle(paddle, keys, dt) {
     if (keys.left) {
         paddle.x -= PADDLE_SPEED * dt;
@@ -24,7 +24,8 @@ function movePaddle(paddle, keys, dt) {
     }
 }
 
-// crta palicu s 3D rubom
+// crta palicu
 function drawPaddle(paddle) {
+    // palica s 3D rubom
     drawBeveledRect(paddle.x, paddle.y, PADDLE_WIDTH, PADDLE_HEIGHT, PADDLE_COLOR);
 }
